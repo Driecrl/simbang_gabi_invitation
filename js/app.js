@@ -6,6 +6,7 @@ let inv = null;    // the invitation loaded from the database
 let token = null;  // the private token from the link
 const EMAIL_ENABLED = typeof EMAIL_PUBLIC_KEY === "object" && EMAIL_PUBLIC_KEY !== null;
 let emailQueued = false;
+let shareMessage = "";   // ready-to-paste invitation text for chats
 const KEY = new URLSearchParams(location.hash.slice(1)).get("k"); // secret key from the link (never sent to the server)
 
 /* ---------- Helpers ---------- */
@@ -15,6 +16,7 @@ function showScreen(id) {
     s.classList.toggle("active", s.id === id);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (typeof window.hintMusic === "function") window.hintMusic(id === "screen-invite");
   const heading = $(id).querySelector("h1, h2");
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
 }
@@ -105,6 +107,7 @@ function openShare(receiverToken, senderToken, receiverName, senderName, key) {
     "Send this whole link to them, or let them scan the QR code. The part after the # sign is the secret key that locks your wishes, so never cut it off.";
   $("share-link").value = link;
   $("my-link").value = mine;
+  shareMessage = `Hi ${receiverName}! ${senderName} invited you to Simbang Gabi 🎄\nOpen your invitation here (use the whole link):\n${link}`;
   const qr = $("qr");
   qr.replaceChildren();
   if (window.QRCode) new QRCode(qr, { text: link, width: 180, height: 180 });
@@ -124,6 +127,19 @@ document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.textContent = "Copied!";
     setTimeout(() => { btn.textContent = old; }, 1500);
   });
+});
+
+$("btn-copy-msg").addEventListener("click", async () => {
+  const btn = $("btn-copy-msg");
+  try { await navigator.clipboard.writeText(shareMessage); }
+  catch (e) {
+    const t = document.createElement("textarea");
+    t.value = shareMessage; document.body.append(t); t.select();
+    document.execCommand("copy"); t.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = "Copied!";
+  setTimeout(() => { btn.textContent = old; }, 1500);
 });
 
 /* ---------- Fill the screens with the invitation ---------- */

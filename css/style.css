@@ -171,3 +171,18 @@ blockquote { --edge: var(--gold); margin: 1.2rem 4px; padding: 1rem 1.2rem; back
 /* ---------- Optional email on the wish screen ---------- */
 .wish input { width: 100%; font: inherit; font-size: 1rem; padding: .7rem .8rem; border: 3px solid #3b3a2a; border-radius: 0; background: #fffdf2; color: #2a2a22; }
 #wish-email-box { margin-bottom: 1rem; }
+
+/* ---------- Music hint bubble ---------- */
+.music-hint {
+  --edge: var(--ink); position: relative; margin-bottom: 4px; padding: 8px 12px; pointer-events: none;
+  background: var(--cream); color: #2a2a22; font-size: .95rem; line-height: 1.3;
+  box-shadow: -4px 0 0 var(--edge), 4px 0 0 var(--edge), 0 -4px 0 var(--edge), 0 4px 0 var(--edge);
+  animation: hint-bob .6s steps(2) infinite alternate;
+}
+.music-hint[hidden] { display: none; }
+.music-hint::after {   /* pixel arrow pointing down at the button */
+  content: ""; position: absolute; right: 28px; bottom: -20px; width: 16px; height: 16px; background: var(--cream);
+  clip-path: polygon(0 0, 16px 0, 16px 4px, 14px 4px, 14px 8px, 12px 8px, 12px 12px, 10px 12px, 10px 16px, 6px 16px, 6px 12px, 4px 12px, 4px 8px, 2px 8px, 2px 4px, 0 4px);
+}
+@keyframes hint-bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .music-hint { animation: none; } }

@@ -5,9 +5,20 @@
   const toggle = document.getElementById("music-toggle");
   const panel = document.getElementById("music-panel");
   const box = document.getElementById("music-frame");
-  let loaded = false;
+  const hint = document.getElementById("music-hint");
+  let loaded = false, hintTimer = null, hintDone = false;
+
+  // app.js calls this when the screen changes: the hint shows only on the invitation screen
+  window.hintMusic = function (show) {
+    if (!hint) return;
+    clearTimeout(hintTimer);
+    if (!show || hintDone) { hint.hidden = true; return; }
+    hint.hidden = false;
+    hintTimer = setTimeout(() => { hint.hidden = true; hintDone = true; }, 10000);
+  };
 
   toggle.addEventListener("click", () => {
+    if (hint) { hint.hidden = true; hintDone = true; clearTimeout(hintTimer); }
     const open = panel.classList.toggle("open");
     toggle.setAttribute("aria-expanded", String(open));
     // Closing only moves the panel off screen, so the song keeps playing
@@ -22,4 +33,7 @@
       box.replaceChildren(frame);
     }
   });
+  // The invitation screen may already be showing by the time this file loads
+  const inviteScreen = document.getElementById("screen-invite");
+  window.hintMusic(!!inviteScreen && !inviteScreen.hidden);
 })();
